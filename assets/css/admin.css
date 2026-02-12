@@ -1,0 +1,318 @@
+/**
+ * Whop Payment Gateway - Admin Styles
+ *
+ * @package Whop_Payment_Gateway
+ */
+
+/* Dashboard Layout */
+.whop-admin-wrap {
+	margin-right: 20px;
+}
+
+.whop-admin-content {
+	margin-top: 20px;
+}
+
+.whop-dashboard-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+/* Cards */
+.whop-card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 20px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.whop-card h3 {
+	margin-top: 0;
+	margin-bottom: 15px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.whop-card-wide {
+	grid-column: 1 / -1;
+}
+
+.whop-card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 15px;
+}
+
+.whop-card-header h2,
+.whop-card-header h3 {
+	margin: 0;
+	border: none;
+	padding: 0;
+}
+
+/* Stats */
+.whop-stats {
+	display: flex;
+	gap: 20px;
+	flex-wrap: wrap;
+}
+
+.whop-stat {
+	text-align: center;
+	min-width: 80px;
+}
+
+.whop-stat-value {
+	display: block;
+	font-size: 32px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #1d2327;
+}
+
+.whop-stat-label {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+	text-transform: uppercase;
+}
+
+.whop-stat-success .whop-stat-value {
+	color: #00a32a;
+}
+
+.whop-stat-error .whop-stat-value {
+	color: #d63638;
+}
+
+/* Status Indicators */
+.whop-status {
+	padding: 10px 15px;
+	border-radius: 4px;
+	margin-bottom: 10px;
+}
+
+.whop-status-success {
+	background: #d7f7e0;
+	color: #006908;
+}
+
+.whop-status-error {
+	background: #fcf0f1;
+	color: #8a1e23;
+}
+
+.whop-status-warning {
+	background: #fcf9e8;
+	color: #8a6c07;
+}
+
+.whop-status-info {
+	background: #e7f5fe;
+	color: #0a4b78;
+}
+
+/* Status Badges */
+.whop-status-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+
+.whop-status-badge.whop-status-success {
+	background: #d7f7e0;
+	color: #006908;
+}
+
+.whop-status-badge.whop-status-error {
+	background: #fcf0f1;
+	color: #8a1e23;
+}
+
+.whop-status-badge.whop-status-warning {
+	background: #fcf9e8;
+	color: #8a6c07;
+}
+
+.whop-status-badge.whop-status-info {
+	background: #e7f5fe;
+	color: #0a4b78;
+}
+
+/* Queue Stats Badges */
+.whop-queue-stats {
+	display: flex;
+	gap: 10px;
+}
+
+.whop-badge {
+	padding: 5px 10px;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.whop-badge-pending {
+	background: #fcf9e8;
+	color: #8a6c07;
+}
+
+.whop-badge-failed {
+	background: #fcf0f1;
+	color: #8a1e23;
+}
+
+/* Actions */
+.whop-actions {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 15px;
+}
+
+.whop-action-result {
+	padding: 10px;
+	border-radius: 4px;
+	display: none;
+}
+
+.whop-action-result.success {
+	display: block;
+	background: #d7f7e0;
+	color: #006908;
+}
+
+.whop-action-result.error {
+	display: block;
+	background: #fcf0f1;
+	color: #8a1e23;
+}
+
+/* Webhook URL */
+.whop-webhook-url {
+	display: block;
+	padding: 10px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	font-size: 13px;
+	word-break: break-all;
+	margin: 10px 0;
+}
+
+/* Tables */
+.whop-admin-wrap .wp-list-table {
+	margin-top: 10px;
+}
+
+.whop-admin-wrap .wp-list-table th {
+	font-weight: 600;
+}
+
+.whop-admin-wrap .wp-list-table code {
+	background: #f0f0f1;
+	padding: 2px 5px;
+	font-size: 12px;
+}
+
+/* Delete Button */
+.whop-delete-btn {
+	color: #d63638 !important;
+	border-color: #d63638 !important;
+}
+
+.whop-delete-btn:hover {
+	background: #d63638 !important;
+	color: #fff !important;
+}
+
+/* Product Data Tab */
+#woocommerce-product-data ul.wc-tabs li.whop_options a::before {
+	content: "\f325";
+	font-family: dashicons;
+}
+
+#whop_product_data {
+	padding: 20px;
+}
+
+#whop_product_data p.form-field {
+	margin-bottom: 15px;
+}
+
+/* Meta Box */
+.whop-sync-meta-box .whop-sync-status {
+	margin-bottom: 15px;
+}
+
+.whop-sync-meta-box .whop-sync-status strong {
+	display: block;
+	margin-bottom: 5px;
+}
+
+.whop-sync-meta-box .whop-meta-row {
+	margin-bottom: 10px;
+}
+
+.whop-sync-meta-box .whop-meta-row code {
+	background: #f0f0f1;
+	padding: 2px 6px;
+	font-size: 12px;
+}
+
+/* Loading State */
+.whop-loading {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.whop-loading::after {
+	content: "";
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	border: 2px solid #dcdcde;
+	border-top-color: #2271b1;
+	border-radius: 50%;
+	animation: whop-spin 1s linear infinite;
+	margin-left: 10px;
+	vertical-align: middle;
+}
+
+@keyframes whop-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Responsive */
+@media screen and (max-width: 782px) {
+	.whop-dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.whop-stats {
+		justify-content: space-around;
+	}
+
+	.whop-card-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+	}
+
+	.whop-actions {
+		flex-direction: column;
+	}
+
+	.whop-actions .button {
+		width: 100%;
+		text-align: center;
+	}
+}

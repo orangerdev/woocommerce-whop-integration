@@ -1,0 +1,437 @@
+# Copyright (C) 2024 YourPropFirm
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Whop Payment Gateway 1.0.0\n"
+"Report-Msgid-Bugs-To: https://yourpropfirm.com/\n"
+"POT-Creation-Date: 2024-01-01 00:00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+
+#: whop-payment-gateway.php
+msgid "Whop Payment Gateway"
+msgstr ""
+
+#: whop-payment-gateway.php
+msgid "Integrate Whop payment gateway with WooCommerce for seamless payment processing and membership management."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Whop"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Accept payments through Whop payment gateway with automatic membership management."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enable/Disable"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enable Whop Payment Gateway"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Title"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "This controls the title which the user sees during checkout."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Description"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "This controls the description which the user sees during checkout."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Pay securely via Whop. Your membership will be automatically managed."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Test Mode"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enable test mode"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Use Whop sandbox for testing."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "API Settings"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Configure your Whop API credentials. Get these from your Whop dashboard."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "API Key"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enter your Whop API key."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Company ID"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enter your Whop Company ID."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Webhook Secret"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enter your Whop webhook secret for signature verification."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Webhook URL"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Copy this URL to your Whop webhook settings."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Product Settings"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Configure default product mappings."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Default Product ID"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Default Whop product ID for orders without specific mapping."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Default Plan ID"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Default Whop plan ID for subscriptions without specific mapping."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Advanced Settings"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Debug Mode"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Enable debug logging"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Log debug information to WooCommerce > Status > Logs."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Auto Sync"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Automatically sync orders and subscriptions to Whop"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "When enabled, orders and subscriptions will be automatically synced to Whop."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Payment Redirect"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Choose how to handle payment processing."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Redirect to Whop checkout"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Embed Whop checkout (iframe)"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Process via API (server-side)"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "TEST MODE ENABLED."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Order not found."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Awaiting Whop payment."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "No Whop plan found for this order."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+#. translators: 1: Site name, 2: Order number
+msgid "Order #%2$s from %1$s"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "No subscription found for renewal order."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "No Whop membership ID found for subscription."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+#. translators: 1: Site name, 2: Order number
+msgid "Subscription renewal #%2$s from %1$s"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Invalid order."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "No Whop payment ID found."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+#. translators: 1: Refund amount, 2: Refund ID
+msgid "Whop refund processed: %1$s (Refund ID: %2$s)"
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Payment was not completed. Please try again."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Thank you for your order. Please wait while we redirect you to complete your payment."
+msgstr ""
+
+#: includes/class-whop-gateway.php
+msgid "Click here if you are not redirected automatically."
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Whop Gateway"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Dashboard"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Sync Queue"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Webhooks"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Product Mapping"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Settings"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Connection Status"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Quick Actions"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Test Connection"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Sync Products"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "View Logs"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Recent Webhook Activity"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Pending"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Processing"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Completed"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Failed"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Retry"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Delete"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Edit"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Whop Product ID"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Enter the Whop product ID to link with this WooCommerce product."
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Whop Plan ID"
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Enter the Whop plan ID for subscription products."
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Automatically sync orders for this product to Whop."
+msgstr ""
+
+#: includes/admin/class-whop-admin.php
+msgid "Permission denied."
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Whop Memberships"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "You do not have any Whop memberships."
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Unable to retrieve memberships. Please try again later."
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "You do not have any active Whop memberships."
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Membership"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Status"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Started"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Expires"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Actions"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Never"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Discord Connected"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Active"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Trial"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Past Due"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Canceled"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Expired"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Whop Membership"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Your Whop membership has been created successfully."
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Membership ID:"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Your payment has been processed through Whop."
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Payment ID:"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Access Your Content"
+msgstr ""
+
+#: includes/frontend/class-whop-frontend.php
+msgid "Whop Details"
+msgstr ""
+
+#: includes/class-whop-sync-queue.php
+#. translators: %s: Site name
+msgid "[%s] Whop Sync Failure"
+msgstr ""
