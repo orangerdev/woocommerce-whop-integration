@@ -316,3 +316,72 @@
 		text-align: center;
 	}
 }
+
+/* Product Import */
+.whop-products .whop-card {
+	margin-bottom: 20px;
+}
+
+.whop-products .whop-card:last-child {
+	margin-bottom: 0;
+}
+
+#whop-fetch-products .dashicons {
+	vertical-align: middle;
+	margin-right: 5px;
+}
+
+#whop-fetch-products .dashicons.spinning {
+	animation: whop-spin 1s linear infinite;
+}
+
+.whop-bulk-actions {
+	display: flex;
+	align-items: center;
+	padding: 15px 0;
+	border-top: 1px solid #dcdcde;
+}
+
+#whop-selected-count {
+	color: #646970;
+	font-style: italic;
+}
+
+/* Plans Table */
+#whop-plans-container table {
+	margin-top: 15px;
+}
+
+#whop-plans-container th:first-child,
+#whop-plans-container td:first-child {
+	width: 40px;
+	text-align: center;
+}
+
+#whop-plans-container .whop-plan-checkbox {
+	margin: 0;
+}
+
+#whop-plans-container .whop-plan-checkbox:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Mapped products table */
+.whop-products .wp-list-table td a {
+	text-decoration: none;
+}
+
+.whop-products .wp-list-table td a:hover strong {
+	color: #2271b1;
+}
+
+.whop-products .button-small {
+	margin-right: 5px;
+}
+
+/* Action result for products tab */
+#whop-fetch-result {
+	margin-top: 10px;
+	margin-bottom: 10px;
+}

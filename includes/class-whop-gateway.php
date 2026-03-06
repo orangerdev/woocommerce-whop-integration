@@ -170,19 +170,12 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 			'product_settings'   => array(
 				'title'       => __( 'Product Settings', 'whop-payment-gateway' ),
 				'type'        => 'title',
-				'description' => __( 'Configure default product mappings.', 'whop-payment-gateway' ),
+				'description' => __( 'Configure Whop product settings. All WooCommerce products will be linked to this Whop product.', 'whop-payment-gateway' ),
 			),
-			'default_product_id' => array(
-				'title'       => __( 'Default Product ID', 'whop-payment-gateway' ),
+			'product_id'         => array(
+				'title'       => __( 'Whop Product ID', 'whop-payment-gateway' ),
 				'type'        => 'text',
-				'description' => __( 'Default Whop product ID for orders without specific mapping.', 'whop-payment-gateway' ),
-				'default'     => '',
-				'desc_tip'    => true,
-			),
-			'default_plan_id'    => array(
-				'title'       => __( 'Default Plan ID', 'whop-payment-gateway' ),
-				'type'        => 'text',
-				'description' => __( 'Default Whop plan ID for subscriptions without specific mapping.', 'whop-payment-gateway' ),
+				'description' => __( 'Enter your Whop Product ID. All orders will create plans under this product.', 'whop-payment-gateway' ),
 				'default'     => '',
 				'desc_tip'    => true,
 			),
@@ -197,25 +190,6 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 				'label'       => __( 'Enable debug logging', 'whop-payment-gateway' ),
 				'default'     => 'no',
 				'description' => __( 'Log debug information to WooCommerce > Status > Logs.', 'whop-payment-gateway' ),
-			),
-			'auto_sync'          => array(
-				'title'       => __( 'Auto Sync', 'whop-payment-gateway' ),
-				'type'        => 'checkbox',
-				'label'       => __( 'Automatically sync orders and subscriptions to Whop', 'whop-payment-gateway' ),
-				'default'     => 'yes',
-				'description' => __( 'When enabled, orders and subscriptions will be automatically synced to Whop.', 'whop-payment-gateway' ),
-			),
-			'payment_redirect'   => array(
-				'title'       => __( 'Payment Redirect', 'whop-payment-gateway' ),
-				'type'        => 'select',
-				'description' => __( 'Choose how to handle payment processing.', 'whop-payment-gateway' ),
-				'default'     => 'redirect',
-				'options'     => array(
-					'redirect' => __( 'Redirect to Whop checkout', 'whop-payment-gateway' ),
-					'iframe'   => __( 'Embed Whop checkout (iframe)', 'whop-payment-gateway' ),
-					'api'      => __( 'Process via API (server-side)', 'whop-payment-gateway' ),
-				),
-				'desc_tip'    => true,
 			),
 		);
 	}
@@ -286,7 +260,7 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 		}
 
 		// Check for required settings.
-		if ( empty( $this->get_option( 'api_key' ) ) || empty( $this->get_option( 'company_id' ) ) ) {
+		if ( empty( $this->get_option( 'api_key' ) ) || empty( $this->get_option( 'company_id' ) ) || empty( $this->get_option( 'product_id' ) ) ) {
 			return false;
 		}
 
@@ -343,72 +317,88 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 			);
 		}
 
-		$this->get_logger()->info( sprintf( 'Processing payment for order #%d', $order_id ) );
-
-		$payment_redirect = $this->get_option( 'payment_redirect', 'redirect' );
-
-		switch ( $payment_redirect ) {
-			case 'api':
-				return $this->process_api_payment( $order );
-
-			case 'iframe':
-			case 'redirect':
-			default:
-				return $this->process_redirect_payment( $order );
+		// Log detailed order information.
+		$order_items = array();
+		foreach ( $order->get_items() as $item ) {
+			$order_items[] = array(
+				'product_id' => $item->get_product_id(),
+				'name'       => $item->get_name(),
+				'quantity'   => $item->get_quantity(),
+				'total'      => $item->get_total(),
+			);
 		}
+
+		$this->get_logger()->info(
+			sprintf(
+				"Processing payment for order #%d\n" .
+				"Customer Email: %s\n" .
+				"Customer Name: %s\n" .
+				"Order Total: %s %s\n" .
+				'Order Items: %s',
+				$order_id,
+				$order->get_billing_email(),
+				$order->get_formatted_billing_full_name(),
+				$order->get_total(),
+				$order->get_currency(),
+				wp_json_encode( $order_items, JSON_PRETTY_PRINT )
+			)
+		);
+
+		return $this->process_whop_checkout( $order );
 	}
 
 	/**
-	 * Process payment via API (server-side).
+	 * Process checkout by creating a Whop plan and redirecting to purchase URL.
 	 *
 	 * @param WC_Order $order Order object.
 	 * @return array
 	 */
-	private function process_api_payment( $order ) {
+	private function process_whop_checkout( $order ) {
 		$order_id = $order->get_id();
 
 		try {
-			$api_client = $this->get_api_client();
+			// Create plan in Whop and get purchase URL.
+			$plan_result = $this->create_whop_plan_for_order( $order );
 
-			// Get or create Whop user.
-			$whop_user_id = $this->get_or_create_whop_user( $order );
-
-			if ( is_wp_error( $whop_user_id ) ) {
-				throw new Exception( $whop_user_id->get_error_message() );
+			if ( is_wp_error( $plan_result ) ) {
+				throw new Exception( $plan_result->get_error_message() );
 			}
 
-			// Determine if this is a subscription.
-			$is_subscription = class_exists( 'WC_Subscriptions_Order' ) && wcs_order_contains_subscription( $order );
+			// Extract invoice ID and purchase URL from response.
+			$plan_id      = $plan_result['id'] ?? '';
+			$invoice_id   = $plan_result['invoice']['id'] ?? '';
+			$purchase_url = $plan_result['purchase_url'] ?? '';
 
-			if ( $is_subscription ) {
-				// Create membership for subscription.
-				$result = $this->create_subscription_membership( $order, $whop_user_id );
-			} else {
-				// Create one-time payment.
-				$result = $this->create_one_time_payment( $order, $whop_user_id );
+			if ( empty( $purchase_url ) ) {
+				throw new Exception( __( 'No purchase URL returned from Whop.', 'whop-payment-gateway' ) );
 			}
 
-			if ( is_wp_error( $result ) ) {
-				throw new Exception( $result->get_error_message() );
-			}
-
-			// Payment successful.
-			$order->payment_complete( $result['id'] ?? '' );
-
-			// Store Whop payment/membership ID.
-			$order->update_meta_data( '_whop_payment_id', $result['id'] ?? '' );
-			$order->update_meta_data( '_whop_sync_status', 'synced' );
-			$order->update_meta_data( '_whop_synced_at', current_time( 'mysql' ) );
+			// Store plan and invoice information in order meta.
+			$order->update_meta_data( '_whop_plan_id', $plan_id );
+			$order->update_meta_data( '_whop_invoice_id', $invoice_id );
+			$order->update_meta_data( '_whop_purchase_url', $purchase_url );
+			$order->update_status( 'pending', __( 'Awaiting Whop payment.', 'whop-payment-gateway' ) );
 			$order->save();
 
-			$this->get_logger()->info( sprintf( 'Payment completed for order #%d via API', $order_id ) );
+			$this->get_logger()->info(
+				sprintf(
+					"Whop plan created for order #%d\n" .
+					"Plan ID: %s\n" .
+					"Invoice ID: %s\n" .
+					'Purchase URL: %s',
+					$order_id,
+					$plan_id,
+					$invoice_id,
+					$purchase_url
+				)
+			);
 
 			// Empty cart.
 			WC()->cart->empty_cart();
 
 			return array(
 				'result'   => 'success',
-				'redirect' => $this->get_return_url( $order ),
+				'redirect' => $purchase_url,
 			);
 
 		} catch ( Exception $e ) {
@@ -424,202 +414,132 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Process payment via redirect.
+	 * Create a Whop plan for the order.
 	 *
 	 * @param WC_Order $order Order object.
-	 * @return array
+	 * @return array|WP_Error Plan data or error.
 	 */
-	private function process_redirect_payment( $order ) {
-		$order_id = $order->get_id();
-
-		try {
-			// Create checkout session.
-			$checkout_url = $this->create_checkout_session( $order );
-
-			if ( is_wp_error( $checkout_url ) ) {
-				throw new Exception( $checkout_url->get_error_message() );
-			}
-
-			// Mark order as pending payment.
-			$order->update_status( 'pending', __( 'Awaiting Whop payment.', 'whop-payment-gateway' ) );
-
-			$this->get_logger()->info( sprintf( 'Redirecting order #%d to Whop checkout', $order_id ) );
-
-			return array(
-				'result'   => 'success',
-				'redirect' => $checkout_url,
-			);
-
-		} catch ( Exception $e ) {
-			$this->get_logger()->error( sprintf( 'Checkout redirect failed for order #%d: %s', $order_id, $e->getMessage() ) );
-
-			wc_add_notice( $e->getMessage(), 'error' );
-
-			return array(
-				'result'   => 'failure',
-				'messages' => $e->getMessage(),
-			);
-		}
-	}
-
-	/**
-	 * Create Whop checkout session.
-	 *
-	 * @param WC_Order $order Order object.
-	 * @return string|WP_Error Checkout URL or error.
-	 */
-	private function create_checkout_session( $order ) {
+	private function create_whop_plan_for_order( $order ) {
 		$api_client = $this->get_api_client();
+		$order_id   = $order->get_id();
+		$product_id = $this->get_option( 'product_id' );
 
-		// Get product/plan mapping.
-		$whop_plan_id = $this->get_whop_plan_for_order( $order );
-
-		if ( empty( $whop_plan_id ) ) {
-			return new WP_Error( 'no_plan', __( 'No Whop plan found for this order.', 'whop-payment-gateway' ) );
+		if ( empty( $product_id ) ) {
+			return new WP_Error( 'no_product_id', __( 'Whop Product ID is not configured.', 'whop-payment-gateway' ) );
 		}
 
-		// Build checkout URL.
-		$checkout_url = add_query_arg(
-			array(
-				'plan'         => $whop_plan_id,
-				'email'        => urlencode( $order->get_billing_email() ),
-				'redirect_url' => urlencode( $this->get_return_url( $order ) ),
-				'cancel_url'   => urlencode( $order->get_cancel_order_url() ),
-				'metadata'     => urlencode(
-					wp_json_encode(
-						array(
-							'wc_order_id' => $order->get_id(),
-							'site_url'    => home_url(),
-						)
-					)
-				),
-			),
-			'https://whop.com/checkout/' . $whop_plan_id
-		);
+		// Check if this is a subscription order.
+		$is_subscription = class_exists( 'WC_Subscriptions_Order' ) && wcs_order_contains_subscription( $order );
 
-		return $checkout_url;
-	}
-
-	/**
-	 * Get Whop plan ID for order.
-	 *
-	 * @param WC_Order $order Order object.
-	 * @return string
-	 */
-	private function get_whop_plan_for_order( $order ) {
-		// Check order items for mapped products.
+		// Build plan title from order items.
+		$item_names = array();
 		foreach ( $order->get_items() as $item ) {
-			$product_id = $item->get_product_id();
-			$whop_plan  = get_post_meta( $product_id, '_whop_plan_id', true );
-
-			if ( ! empty( $whop_plan ) ) {
-				return $whop_plan;
-			}
+			$item_names[] = $item->get_name();
+		}
+		$plan_title = implode( ', ', $item_names );
+		if ( strlen( $plan_title ) > 30 ) {
+			$plan_title = substr( $plan_title, 0, 27 ) . '...';
 		}
 
-		// Return default plan.
-		return $this->get_option( 'default_plan_id' );
-	}
-
-	/**
-	 * Get or create Whop user.
-	 *
-	 * @param WC_Order $order Order object.
-	 * @return string|WP_Error Whop user ID or error.
-	 */
-	private function get_or_create_whop_user( $order ) {
-		$customer_id = $order->get_customer_id();
-
-		// Check if user already has Whop ID.
-		if ( $customer_id ) {
-			$whop_user_id = get_user_meta( $customer_id, '_whop_user_id', true );
-
-			if ( ! empty( $whop_user_id ) ) {
-				return $whop_user_id;
-			}
-		}
-
-		// Create new Whop user.
-		$api_client = $this->get_api_client();
-
-		$user_data = array(
-			'email'    => $order->get_billing_email(),
-			'name'     => $order->get_formatted_billing_full_name(),
-			'metadata' => array(
-				'wc_customer_id' => $customer_id,
-				'site_url'       => home_url(),
-			),
+		// Build plan data.
+		$plan_data = array(
+			'product_id'    => $product_id,
+			'title'         => $plan_title,
+			'currency'      => strtolower( $order->get_currency() ),
+			'visibility'    => 'hidden', // Plans created for orders should be hidden.
+			'internal_notes' => sprintf( 'WooCommerce Order #%d', $order_id ),
 		);
 
-		$result = $api_client->create_user( $user_data );
+		if ( $is_subscription ) {
+			// Get subscription details.
+			$subscriptions = wcs_get_subscriptions_for_order( $order, array( 'order_type' => 'parent' ) );
+			$subscription  = reset( $subscriptions );
+
+			if ( $subscription ) {
+				$billing_period   = $subscription->get_billing_period();
+				$billing_interval = $subscription->get_billing_interval();
+
+				// Convert billing period to days.
+				$billing_period_days = $this->get_billing_period_days( $billing_period, $billing_interval );
+
+				$plan_data['plan_type']      = 'renewal';
+				$plan_data['billing_period'] = $billing_period_days;
+				$plan_data['renewal_price']  = (float) $subscription->get_total();
+
+				// Check for sign-up fee (initial price).
+				$sign_up_fee = WC_Subscriptions_Order::get_sign_up_fee( $order );
+				if ( $sign_up_fee > 0 ) {
+					$plan_data['initial_price'] = (float) $sign_up_fee;
+				}
+
+				// Check for trial period.
+				$trial_end = $subscription->get_date( 'trial_end' );
+				if ( $trial_end ) {
+					$trial_days = max( 0, floor( ( strtotime( $trial_end ) - time() ) / DAY_IN_SECONDS ) );
+					if ( $trial_days > 0 ) {
+						$plan_data['trial_period_days'] = (int) $trial_days;
+					}
+				}
+			}
+		} else {
+			// One-time payment.
+			$plan_data['plan_type']     = 'one_time';
+			$plan_data['initial_price'] = (float) $order->get_total();
+		}
+
+		$this->get_logger()->info(
+			sprintf(
+				"Creating Whop plan for order #%d\n" .
+				"Endpoint: POST /plans\n" .
+				'Payload: %s',
+				$order_id,
+				wp_json_encode( $plan_data, JSON_PRETTY_PRINT )
+			)
+		);
+
+		$result = $api_client->create_plan( $plan_data );
 
 		if ( is_wp_error( $result ) ) {
-			return $result;
+			$this->get_logger()->error(
+				sprintf(
+					"Failed to create Whop plan for order #%d\n" .
+					'Error: %s',
+					$order_id,
+					$result->get_error_message()
+				)
+			);
+		} else {
+			$this->get_logger()->info(
+				sprintf(
+					"Whop plan created for order #%d\n" .
+					'Response: %s',
+					$order_id,
+					wp_json_encode( $result, JSON_PRETTY_PRINT )
+				)
+			);
 		}
 
-		$whop_user_id = $result['id'];
-
-		// Save Whop user ID.
-		if ( $customer_id ) {
-			update_user_meta( $customer_id, '_whop_user_id', $whop_user_id );
-		}
-
-		$order->update_meta_data( '_whop_user_id', $whop_user_id );
-		$order->save();
-
-		return $whop_user_id;
+		return $result;
 	}
 
 	/**
-	 * Create one-time payment.
+	 * Convert WooCommerce billing period to days.
 	 *
-	 * @param WC_Order $order       Order object.
-	 * @param string   $whop_user_id Whop user ID.
-	 * @return array|WP_Error Payment data or error.
+	 * @param string $period   Billing period (day, week, month, year).
+	 * @param int    $interval Billing interval.
+	 * @return int Number of days.
 	 */
-	private function create_one_time_payment( $order, $whop_user_id ) {
-		$api_client = $this->get_api_client();
-
-		$payment_data = array(
-			'user_id'     => $whop_user_id,
-			'amount'      => $order->get_total(),
-			'currency'    => $order->get_currency(),
-			'description' => sprintf(
-				/* translators: 1: Site name, 2: Order number */
-				__( 'Order #%2$s from %1$s', 'whop-payment-gateway' ),
-				get_bloginfo( 'name' ),
-				$order->get_order_number()
-			),
-			'metadata'    => array(
-				'wc_order_id' => $order->get_id(),
-				'site_url'    => home_url(),
-			),
+	private function get_billing_period_days( $period, $interval = 1 ) {
+		$days_map = array(
+			'day'   => 1,
+			'week'  => 7,
+			'month' => 30,
+			'year'  => 365,
 		);
 
-		return $api_client->create_payment( $payment_data );
-	}
+		$base_days = $days_map[ $period ] ?? 30;
 
-	/**
-	 * Create subscription membership.
-	 *
-	 * @param WC_Order $order        Order object.
-	 * @param string   $whop_user_id Whop user ID.
-	 * @return array|WP_Error Membership data or error.
-	 */
-	private function create_subscription_membership( $order, $whop_user_id ) {
-		$api_client   = $this->get_api_client();
-		$whop_plan_id = $this->get_whop_plan_for_order( $order );
-
-		$membership_data = array(
-			'user_id'  => $whop_user_id,
-			'plan_id'  => $whop_plan_id,
-			'metadata' => array(
-				'wc_order_id' => $order->get_id(),
-				'site_url'    => home_url(),
-			),
-		);
-
-		return $api_client->create_membership( $membership_data );
+		return $base_days * (int) $interval;
 	}
 
 	/**
@@ -631,7 +551,15 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 	public function scheduled_subscription_payment( $amount_to_charge, $renewal_order ) {
 		$order_id = $renewal_order->get_id();
 
-		$this->get_logger()->info( sprintf( 'Processing scheduled subscription payment for order #%d', $order_id ) );
+		$this->get_logger()->info(
+			sprintf(
+				"Processing scheduled subscription payment for order #%d\n" .
+				'Amount to charge: %s %s',
+				$order_id,
+				$amount_to_charge,
+				$renewal_order->get_currency()
+			)
+		);
 
 		try {
 			// Get subscription.
@@ -668,6 +596,18 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 				),
 			);
 
+			$this->get_logger()->info(
+				sprintf(
+					"Creating renewal payment for order #%d\n" .
+					"Endpoint: POST /payments\n" .
+					"Membership ID: %s\n" .
+					'Payload: %s',
+					$order_id,
+					$membership_id,
+					wp_json_encode( $payment_data, JSON_PRETTY_PRINT )
+				)
+			);
+
 			$result = $api_client->create_payment( $payment_data );
 
 			if ( is_wp_error( $result ) ) {
@@ -679,7 +619,14 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 			$renewal_order->update_meta_data( '_whop_payment_id', $result['id'] ?? '' );
 			$renewal_order->save();
 
-			$this->get_logger()->info( sprintf( 'Subscription renewal payment completed for order #%d', $order_id ) );
+			$this->get_logger()->info(
+				sprintf(
+					"Subscription renewal payment completed for order #%d\n" .
+					'Response: %s',
+					$order_id,
+					wp_json_encode( $result, JSON_PRETTY_PRINT )
+				)
+			);
 
 		} catch ( Exception $e ) {
 			$this->get_logger()->error(
@@ -711,14 +658,25 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 			return new WP_Error( 'no_payment_id', __( 'No Whop payment ID found.', 'whop-payment-gateway' ) );
 		}
 
-		$this->get_logger()->info( sprintf( 'Processing refund for order #%d, amount: %s', $order_id, $amount ) );
-
 		try {
 			$api_client = $this->get_api_client();
 
 			$refund_data = array(
 				'amount' => $amount,
 				'reason' => $reason,
+			);
+
+			$this->get_logger()->info(
+				sprintf(
+					"Processing refund for order #%d\n" .
+					"Endpoint: POST /payments/%s/refund\n" .
+					"Whop Payment ID: %s\n" .
+					'Payload: %s',
+					$order_id,
+					$whop_payment_id,
+					$whop_payment_id,
+					wp_json_encode( $refund_data, JSON_PRETTY_PRINT )
+				)
 			);
 
 			$result = $api_client->refund_payment( $whop_payment_id, $refund_data );
@@ -736,12 +694,26 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 				)
 			);
 
-			$this->get_logger()->info( sprintf( 'Refund completed for order #%d', $order_id ) );
+			$this->get_logger()->info(
+				sprintf(
+					"Refund completed for order #%d\n" .
+					'Response: %s',
+					$order_id,
+					wp_json_encode( $result, JSON_PRETTY_PRINT )
+				)
+			);
 
 			return true;
 
 		} catch ( Exception $e ) {
-			$this->get_logger()->error( sprintf( 'Refund failed for order #%d: %s', $order_id, $e->getMessage() ) );
+			$this->get_logger()->error(
+				sprintf(
+					"Refund failed for order #%d\n" .
+					'Error: %s',
+					$order_id,
+					$e->getMessage()
+				)
+			);
 
 			return new WP_Error( 'refund_failed', $e->getMessage() );
 		}
@@ -792,13 +764,13 @@ class WC_Gateway_Whop extends WC_Payment_Gateway {
 
 		echo '<p>' . esc_html__( 'Thank you for your order. Please wait while we redirect you to complete your payment.', 'whop-payment-gateway' ) . '</p>';
 
-		$checkout_url = $this->create_checkout_session( $order );
+		$purchase_url = $order->get_meta( '_whop_purchase_url' );
 
-		if ( ! is_wp_error( $checkout_url ) ) {
-			echo '<script>window.location.href = "' . esc_url( $checkout_url ) . '";</script>';
-			echo '<p><a href="' . esc_url( $checkout_url ) . '" class="button alt">' . esc_html__( 'Click here if you are not redirected automatically.', 'whop-payment-gateway' ) . '</a></p>';
+		if ( ! empty( $purchase_url ) ) {
+			echo '<script>window.location.href = "' . esc_url( $purchase_url ) . '";</script>';
+			echo '<p><a href="' . esc_url( $purchase_url ) . '" class="button alt">' . esc_html__( 'Click here if you are not redirected automatically.', 'whop-payment-gateway' ) . '</a></p>';
 		} else {
-			echo '<p class="woocommerce-error">' . esc_html( $checkout_url->get_error_message() ) . '</p>';
+			echo '<p class="woocommerce-error">' . esc_html__( 'No payment URL available. Please contact support.', 'whop-payment-gateway' ) . '</p>';
 		}
 	}
 }

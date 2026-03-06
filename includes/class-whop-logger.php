@@ -143,45 +143,79 @@ class Whop_Logger {
 	/**
 	 * Log API request.
 	 *
-	 * @param string $endpoint API endpoint.
-	 * @param string $method   HTTP method.
-	 * @param array  $body     Request body.
+	 * @param string $url     Full API URL.
+	 * @param string $method  HTTP method.
+	 * @param array  $body    Request body.
+	 * @param array  $headers Request headers.
 	 */
-	public function log_api_request( $endpoint, $method, $body = array() ) {
+	public function log_api_request( $url, $method, $body = array(), $headers = array() ) {
 		if ( ! $this->debug_mode ) {
 			return;
 		}
 
-		$this->debug(
-			sprintf( 'API Request: %s %s', $method, $endpoint ),
-			array(
-				'endpoint' => $endpoint,
-				'method'   => $method,
-				'body'     => $this->sanitize_log_data( $body ),
-			)
+		// Format message with detailed information.
+		$log_parts = array(
+			'',
+			'==================== WHOP API REQUEST ====================',
+			sprintf( 'Method: %s', $method ),
+			sprintf( 'URL: %s', $url ),
 		);
+
+		// Add headers (sanitized).
+		if ( ! empty( $headers ) ) {
+			$log_parts[] = '';
+			$log_parts[] = 'Headers:';
+			foreach ( $this->sanitize_log_data( $headers ) as $key => $value ) {
+				$log_parts[] = sprintf( '  %s: %s', $key, $value );
+			}
+		}
+
+		// Add body/payload.
+		if ( ! empty( $body ) ) {
+			$log_parts[] = '';
+			$log_parts[] = 'Payload:';
+			$log_parts[] = wp_json_encode( $this->sanitize_log_data( $body ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+		}
+
+		$log_parts[] = '============================================================';
+
+		$this->debug( implode( "\n", $log_parts ) );
 	}
 
 	/**
 	 * Log API response.
 	 *
-	 * @param string $endpoint    API endpoint.
+	 * @param string $url         Full API URL.
+	 * @param string $method      HTTP method.
 	 * @param int    $status_code HTTP status code.
 	 * @param mixed  $body        Response body.
 	 */
-	public function log_api_response( $endpoint, $status_code, $body ) {
+	public function log_api_response( $url, $method, $status_code, $body ) {
 		if ( ! $this->debug_mode ) {
 			return;
 		}
 
-		$this->debug(
-			sprintf( 'API Response: %s - Status %d', $endpoint, $status_code ),
-			array(
-				'endpoint'    => $endpoint,
-				'status_code' => $status_code,
-				'body'        => $this->sanitize_log_data( $body ),
-			)
+		// Format message with detailed information.
+		$log_parts = array(
+			'',
+			'==================== WHOP API RESPONSE ====================',
+			sprintf( 'Method: %s', $method ),
+			sprintf( 'URL: %s', $url ),
+			sprintf( 'Status Code: %d', $status_code ),
 		);
+
+		// Add response body.
+		$log_parts[] = '';
+		$log_parts[] = 'Response Body:';
+		if ( is_array( $body ) ) {
+			$log_parts[] = wp_json_encode( $this->sanitize_log_data( $body ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+		} else {
+			$log_parts[] = (string) $body;
+		}
+
+		$log_parts[] = '============================================================';
+
+		$this->debug( implode( "\n", $log_parts ) );
 	}
 
 	/**

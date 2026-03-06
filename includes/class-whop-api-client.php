@@ -16,11 +16,18 @@ defined( 'ABSPATH' ) || exit;
 class Whop_API_Client {
 
 	/**
-	 * API base URL.
+	 * API v5 base URL (for company endpoint).
 	 *
 	 * @var string
 	 */
-	private $base_url = 'https://api.whop.com/api/v5';
+	private $base_url_v5 = 'https://api.whop.com/api/v5';
+
+	/**
+	 * API v1 base URL (for products, plans, memberships, etc).
+	 *
+	 * @var string
+	 */
+	private $base_url_v1 = 'https://api.whop.com/api/v1';
 
 	/**
 	 * API key.
@@ -73,23 +80,27 @@ class Whop_API_Client {
 	/**
 	 * Make HTTP request to Whop API.
 	 *
-	 * @param string $endpoint API endpoint.
-	 * @param string $method   HTTP method (GET, POST, PATCH, DELETE).
-	 * @param array  $body     Request body.
+	 * @param string $endpoint    API endpoint.
+	 * @param string $method      HTTP method (GET, POST, PATCH, DELETE).
+	 * @param array  $body        Request body.
+	 * @param string $api_version API version to use ('v5' or 'v1'). Default 'v1'.
 	 * @return array|WP_Error Response data or WP_Error on failure.
 	 * @throws Exception If API request fails.
 	 */
-	private function request( $endpoint, $method = 'GET', $body = null ) {
-		$url = $this->base_url . $endpoint;
+	private function request( $endpoint, $method = 'GET', $body = null, $api_version = 'v1' ) {
+		$base_url = 'v5' === $api_version ? $this->base_url_v5 : $this->base_url_v1;
+		$url = $base_url . $endpoint;
+
+		$headers = array(
+			'Authorization' => 'Bearer ' . $this->api_key,
+			'Content-Type'  => 'application/json',
+			'Accept'        => 'application/json',
+			'User-Agent'    => 'WooCommerce-Whop-Gateway/' . WHOP_GATEWAY_VERSION,
+		);
 
 		$args = array(
 			'method'  => $method,
-			'headers' => array(
-				'Authorization' => 'Bearer ' . $this->api_key,
-				'Content-Type'  => 'application/json',
-				'Accept'        => 'application/json',
-				'User-Agent'    => 'WooCommerce-Whop-Gateway/' . WHOP_GATEWAY_VERSION,
-			),
+			'headers' => $headers,
 			'timeout' => $this->timeout,
 		);
 
@@ -97,8 +108,8 @@ class Whop_API_Client {
 			$args['body'] = wp_json_encode( $body );
 		}
 
-		// Log request.
-		$this->logger->log_api_request( $endpoint, $method, $body ?? array() );
+		// Log detailed request when debug mode is enabled.
+		$this->logger->log_api_request( $url, $method, $body ?? array(), $headers );
 
 		$response = wp_remote_request( $url, $args );
 
@@ -106,9 +117,8 @@ class Whop_API_Client {
 			$this->logger->error(
 				'API Request Error: ' . $response->get_error_message(),
 				array(
+					'url'      => $url,
 					'endpoint' => $endpoint,
-					'base_url' => $this->base_url,
-					'api_key'  => $this->api_key,
 					'method'   => $method,
 					'body'     => $body ?? array(),
 					'error'    => $response->get_error_message(),
@@ -121,8 +131,8 @@ class Whop_API_Client {
 		$response_body = wp_remote_retrieve_body( $response );
 		$data          = json_decode( $response_body, true );
 
-		// Log response.
-		$this->logger->log_api_response( $endpoint, $status_code, $data );
+		// Log detailed response when debug mode is enabled.
+		$this->logger->log_api_response( $url, $method, $status_code, $data );
 
 		// Handle error responses.
 		if ( $status_code >= 400 ) {
@@ -130,9 +140,8 @@ class Whop_API_Client {
 			$this->logger->error(
 				sprintf( 'API Error: %s (Status: %d)', $error_message, $status_code ),
 				array(
+					'url'         => $url,
 					'endpoint'    => $endpoint,
-					'base_url'    => $this->base_url,
-					'api_key'     => $this->api_key,
 					'method'      => $method,
 					'body'        => $body ?? array(),
 					'status_code' => $status_code,
@@ -185,7 +194,7 @@ class Whop_API_Client {
 	 * @return array Company data.
 	 */
 	public function get_company() {
-		return $this->request( '/company' );
+		return $this->request( '/company', 'GET', null, 'v5' );
 	}
 
 	// =========================================================================
@@ -216,7 +225,7 @@ class Whop_API_Client {
 	 * @return array Payment data.
 	 */
 	public function get_payment( $payment_id ) {
-		return $this->request( '/payments/' . $payment_id );
+		return $this->request( '/payments/' . $payment_id . '?company_id=' . $this->company_id );
 	}
 
 	/**
@@ -245,7 +254,9 @@ class Whop_API_Client {
 	 * @return array Refund response.
 	 */
 	public function refund_payment( $payment_id, $amount = null, $reason = '' ) {
-		$data = array();
+		$data = array(
+			'company_id' => $this->company_id,
+		);
 
 		if ( null !== $amount ) {
 			$data['amount'] = (int) ( $amount * 100 ); // Convert to cents.
@@ -269,7 +280,13 @@ class Whop_API_Client {
 	 * @return array Membership response.
 	 */
 	public function create_membership( $data ) {
-		return $this->request( '/memberships', 'POST', $data );
+		$payload = array_merge(
+			array(
+				'company_id' => $this->company_id,
+			),
+			$data
+		);
+		return $this->request( '/memberships', 'POST', $payload );
 	}
 
 	/**
@@ -279,7 +296,7 @@ class Whop_API_Client {
 	 * @return array Membership data.
 	 */
 	public function get_membership( $membership_id ) {
-		return $this->request( '/memberships/' . $membership_id );
+		return $this->request( '/memberships/' . $membership_id . '?company_id=' . $this->company_id );
 	}
 
 	/**
@@ -290,7 +307,13 @@ class Whop_API_Client {
 	 * @return array Updated membership data.
 	 */
 	public function update_membership( $membership_id, $data ) {
-		return $this->request( '/memberships/' . $membership_id, 'PATCH', $data );
+		$payload = array_merge(
+			array(
+				'company_id' => $this->company_id,
+			),
+			$data
+		);
+		return $this->request( '/memberships/' . $membership_id, 'PATCH', $payload );
 	}
 
 	/**
@@ -303,6 +326,7 @@ class Whop_API_Client {
 	 */
 	public function cancel_membership( $membership_id, $cancel_at_period_end = true, $reason = '' ) {
 		$data = array(
+			'company_id'           => $this->company_id,
 			'cancel_at_period_end' => $cancel_at_period_end,
 		);
 
@@ -345,8 +369,12 @@ class Whop_API_Client {
 	 * @param string $user_id Whop user ID.
 	 * @return array List of memberships.
 	 */
-	public function list_memberships( $user_id ) {
-		return $this->request( '/memberships?user_id=' . $user_id );
+	public function list_memberships( $user_id = '' ) {
+		$endpoint = '/memberships?company_id=' . $this->company_id;
+		if ( ! empty( $user_id ) ) {
+			$endpoint .= '&user_id=' . $user_id;
+		}
+		return $this->request( $endpoint );
 	}
 
 	// =========================================================================
@@ -362,7 +390,8 @@ class Whop_API_Client {
 	 */
 	public function get_or_create_user( $email, $name = '' ) {
 		$data = array(
-			'email' => $email,
+			'company_id' => $this->company_id,
+			'email'      => $email,
 		);
 
 		if ( ! empty( $name ) ) {
@@ -379,7 +408,7 @@ class Whop_API_Client {
 	 * @return array User data.
 	 */
 	public function get_user( $user_id ) {
-		return $this->request( '/users/' . $user_id );
+		return $this->request( '/users/' . $user_id . '?company_id=' . $this->company_id );
 	}
 
 	/**
@@ -394,6 +423,7 @@ class Whop_API_Client {
 			'/users/check-access',
 			'POST',
 			array(
+				'company_id' => $this->company_id,
 				'email'      => $email,
 				'product_id' => $product_id,
 			)
@@ -411,7 +441,7 @@ class Whop_API_Client {
 	 * @return array Product data.
 	 */
 	public function get_product( $product_id ) {
-		return $this->request( '/products/' . $product_id );
+		return $this->request( '/products/' . $product_id . '?company_id=' . $this->company_id );
 	}
 
 	/**
@@ -422,7 +452,16 @@ class Whop_API_Client {
 	 * @return array List of products.
 	 */
 	public function list_products( $page = 1, $per_page = 50 ) {
-		return $this->request( '/products?page=' . $page . '&per_page=' . $per_page );
+		return $this->request( '/products?company_id=' . $this->company_id . '&page=' . $page . '&per_page=' . $per_page );
+	}
+
+	/**
+	 * Get all products (alias for list_products).
+	 *
+	 * @return array List of products with 'data' key.
+	 */
+	public function get_products() {
+		return $this->list_products( 1, 100 );
 	}
 
 	// =========================================================================
@@ -436,7 +475,34 @@ class Whop_API_Client {
 	 * @return array Plan data.
 	 */
 	public function get_plan( $plan_id ) {
-		return $this->request( '/plans/' . $plan_id );
+		return $this->request( '/plans/' . $plan_id . '?company_id=' . $this->company_id );
+	}
+
+	/**
+	 * Create a new plan.
+	 *
+	 * @param array $data Plan data including:
+	 *   - product_id (required): The Whop product ID.
+	 *   - plan_type: 'one_time' or 'renewal'.
+	 *   - initial_price: The initial/one-time price.
+	 *   - renewal_price: The renewal price (for subscriptions).
+	 *   - billing_period: Days between recurring charges.
+	 *   - currency: Three-letter ISO currency code.
+	 *   - title: Display name of the plan.
+	 *   - description: Text description of the plan.
+	 *   - visibility: 'visible', 'hidden', 'archived', or 'quick_link'.
+	 *   - internal_notes: Private notes.
+	 * @return array Plan response including id, invoice.id, and purchase_url.
+	 */
+	public function create_plan( $data ) {
+		$payload = array_merge(
+			array(
+				'company_id' => $this->company_id,
+			),
+			$data
+		);
+
+		return $this->request( '/plans', 'POST', $payload );
 	}
 
 	/**
@@ -445,8 +511,21 @@ class Whop_API_Client {
 	 * @param string $product_id Product ID.
 	 * @return array List of plans.
 	 */
-	public function list_plans( $product_id ) {
-		return $this->request( '/plans?product_id=' . $product_id );
+	public function list_plans( $product_id = '' ) {
+		$endpoint = '/plans?company_id=' . $this->company_id;
+		if ( ! empty( $product_id ) ) {
+			$endpoint .= '&product_id=' . $product_id;
+		}
+		return $this->request( $endpoint );
+	}
+
+	/**
+	 * Get all plans.
+	 *
+	 * @return array List of plans with 'data' key.
+	 */
+	public function get_plans() {
+		return $this->list_plans();
 	}
 
 	// =========================================================================
@@ -465,8 +544,9 @@ class Whop_API_Client {
 			'/webhooks',
 			'POST',
 			array(
-				'url'    => $url,
-				'events' => $events,
+				'company_id' => $this->company_id,
+				'url'        => $url,
+				'events'     => $events,
 			)
 		);
 	}
@@ -478,7 +558,7 @@ class Whop_API_Client {
 	 * @return array Delete response.
 	 */
 	public function delete_webhook( $webhook_id ) {
-		return $this->request( '/webhooks/' . $webhook_id, 'DELETE' );
+		return $this->request( '/webhooks/' . $webhook_id . '?company_id=' . $this->company_id, 'DELETE' );
 	}
 
 	/**

@@ -263,9 +263,6 @@ final class Whop_Payment_Gateway {
 		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-logger.php';
 		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-api-client.php';
 		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-webhook-handler.php';
-		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-order-sync.php';
-		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-subscription-sync.php';
-		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-sync-queue.php';
 
 		// Payment gateway class.
 		require_once WHOP_GATEWAY_PLUGIN_DIR . 'includes/class-whop-gateway.php';
@@ -294,17 +291,6 @@ final class Whop_Payment_Gateway {
 
 		// Initialize webhook handler.
 		new Whop_Webhook_Handler();
-
-		// Initialize order sync.
-		new Whop_Order_Sync();
-
-		// Initialize subscription sync (only if WC Subscriptions is active).
-		if ( class_exists( 'WC_Subscriptions' ) ) {
-			new Whop_Subscription_Sync();
-		}
-
-		// Initialize sync queue.
-		new Whop_Sync_Queue();
 
 		// Initialize admin.
 		if ( is_admin() ) {
@@ -404,12 +390,6 @@ final class Whop_Payment_Gateway {
 	 * Plugin deactivation.
 	 */
 	public function deactivate() {
-		// Clear scheduled actions.
-		if ( function_exists( 'as_unschedule_all_actions' ) ) {
-			as_unschedule_all_actions( 'whop_process_sync_queue' );
-			as_unschedule_all_actions( 'whop_retry_failed_sync' );
-		}
-
 		// Clear transients.
 		delete_transient( 'whop_gateway_activated' );
 

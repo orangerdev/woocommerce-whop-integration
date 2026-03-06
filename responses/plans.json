@@ -1,0 +1,274 @@
+{
+    "data": [
+        {
+            "id": "plan_bwsMJy847Rxo7",
+            "created_at": "2026-02-12T10:56:18.972Z",
+            "updated_at": "2026-02-12T10:56:44.300Z",
+            "visibility": "hidden",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_VnNzzBDbeUrDq",
+                "title": "One Time Payment (TEST)"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_bwsMJy847Rxo7",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 5.96,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": null
+        },
+        {
+            "id": "plan_t5ICAKd9T6vH3",
+            "created_at": "2026-02-12T10:42:16.429Z",
+            "updated_at": "2026-02-12T10:58:42.825Z",
+            "visibility": "hidden",
+            "plan_type": "one_time",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_VnNzzBDbeUrDq",
+                "title": "One Time Payment (TEST)"
+            },
+            "invoice": null,
+            "billing_period": null,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_t5ICAKd9T6vH3",
+            "expiration_days": null,
+            "initial_price": 25.989999999999998,
+            "renewal_price": 0,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": null
+        },
+        {
+            "id": "plan_bXnSzEEzOzRMU",
+            "created_at": "2026-01-28T16:03:29.101Z",
+            "updated_at": "2026-01-28T16:03:29.301Z",
+            "visibility": "visible",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_Ql9qgA6ai4m47",
+                "title": "Pro | $150k"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_bXnSzEEzOzRMU",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 420,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": null
+        },
+        {
+            "id": "plan_cUFyG88lNw6Xj",
+            "created_at": "2026-01-28T16:02:46.944Z",
+            "updated_at": "2026-01-28T16:02:47.022Z",
+            "visibility": "visible",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_ChZ2Cj0pogAPd",
+                "title": "Pro | $100k"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_cUFyG88lNw6Xj",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 360,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": null
+        },
+        {
+            "id": "plan_dcxBWOpMPvpc2",
+            "created_at": "2026-01-28T15:58:14.003Z",
+            "updated_at": "2026-01-28T15:58:14.058Z",
+            "visibility": "visible",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_ZdLgKKsiOWOvW",
+                "title": "Pro | $50k"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_dcxBWOpMPvpc2",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 300,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": null
+        },
+        {
+            "id": "plan_cH5ifysdRZzPv",
+            "created_at": "2026-01-28T15:56:35.314Z",
+            "updated_at": "2026-01-28T16:03:55.327Z",
+            "visibility": "visible",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_kiPnpWEjOwxHw",
+                "title": "Growth | $150k"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_cH5ifysdRZzPv",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 280,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": null
+        },
+        {
+            "id": "plan_6zzq73hzz9Vta",
+            "created_at": "2026-01-28T15:53:49.694Z",
+            "updated_at": "2026-01-28T15:53:49.758Z",
+            "visibility": "visible",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_BfLTQTPbpOvrC",
+                "title": "Growth | $100k"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_6zzq73hzz9Vta",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 215,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": {
+                "enabled": [],
+                "disabled": [],
+                "include_platform_defaults": true
+            }
+        },
+        {
+            "id": "plan_470zCzYGcoNWv",
+            "created_at": "2026-01-28T15:47:08.148Z",
+            "updated_at": "2026-01-28T15:47:08.230Z",
+            "visibility": "visible",
+            "plan_type": "renewal",
+            "release_method": "buy_now",
+            "currency": "usd",
+            "company": {
+                "id": "biz_4KqoQFNTuY1q9q",
+                "title": "PAC Funded Trader"
+            },
+            "product": {
+                "id": "prod_nmWPpQ5AofWfV",
+                "title": "Growth | $50k"
+            },
+            "invoice": null,
+            "billing_period": 30,
+            "title": null,
+            "description": null,
+            "purchase_url": "https://whop.com/checkout/plan_470zCzYGcoNWv",
+            "expiration_days": null,
+            "initial_price": 0,
+            "renewal_price": 175,
+            "trial_period_days": null,
+            "member_count": 0,
+            "internal_notes": null,
+            "stock": 0,
+            "unlimited_stock": true,
+            "split_pay_required_payments": null,
+            "payment_method_configuration": {
+                "enabled": [],
+                "disabled": [],
+                "include_platform_defaults": true
+            }
+        }
+    ],
+    "page_info": {
+        "end_cursor": "WyIyMDI2LTAxLTI4IDE1OjQ3OjA4LjE0ODAyODAwMCBVVEMiLDYzODQ0NjNd",
+        "start_cursor": "WyIyMDI2LTAyLTEyIDEwOjU2OjE4Ljk3MjMyODAwMCBVVEMiLDY4MTU2NjNd",
+        "has_next_page": false,
+        "has_previous_page": false
+    }
+}

@@ -32,17 +32,11 @@ class Whop_Admin {
 		// Admin scripts and styles.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 
-		// Product data tabs.
-		add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ) );
-		add_action( 'woocommerce_product_data_panels', array( $this, 'add_product_data_panel' ) );
-		add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_meta' ) );
-
 		// Settings link.
 		add_filter( 'plugin_action_links_' . WHOP_GATEWAY_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ) );
 
 		// AJAX handlers.
 		add_action( 'wp_ajax_whop_test_connection', array( $this, 'ajax_test_connection' ) );
-		add_action( 'wp_ajax_whop_sync_products', array( $this, 'ajax_sync_products' ) );
 		add_action( 'wp_ajax_whop_clear_logs', array( $this, 'ajax_clear_logs' ) );
 	}
 
@@ -90,16 +84,13 @@ class Whop_Admin {
 			'whop-admin',
 			'whopAdmin',
 			array(
-				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
-				'nonce'          => wp_create_nonce( 'whop_admin_nonce' ),
-				'i18n'           => array(
-					'testing'        => __( 'Testing...', 'whop-payment-gateway' ),
-					'syncing'        => __( 'Syncing...', 'whop-payment-gateway' ),
-					'success'        => __( 'Success!', 'whop-payment-gateway' ),
-					'error'          => __( 'Error:', 'whop-payment-gateway' ),
-					'confirmClear'   => __( 'Are you sure you want to clear all logs?', 'whop-payment-gateway' ),
-					'confirmRetry'   => __( 'Are you sure you want to retry this sync?', 'whop-payment-gateway' ),
-					'confirmDelete'  => __( 'Are you sure you want to delete this item?', 'whop-payment-gateway' ),
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'whop_admin_nonce' ),
+				'i18n'    => array(
+					'testing'      => __( 'Testing...', 'whop-payment-gateway' ),
+					'success'      => __( 'Success!', 'whop-payment-gateway' ),
+					'error'        => __( 'Error:', 'whop-payment-gateway' ),
+					'confirmClear' => __( 'Are you sure you want to clear all logs?', 'whop-payment-gateway' ),
 				),
 			)
 		);
@@ -116,23 +107,15 @@ class Whop_Admin {
 
 			<nav class="nav-tab-wrapper">
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=whop-gateway&tab=dashboard' ) ); ?>" 
-				   class="nav-tab <?php echo 'dashboard' === $current_tab ? 'nav-tab-active' : ''; ?>">
+					class="nav-tab <?php echo 'dashboard' === $current_tab ? 'nav-tab-active' : ''; ?>">
 					<?php esc_html_e( 'Dashboard', 'whop-payment-gateway' ); ?>
 				</a>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=whop-gateway&tab=sync-queue' ) ); ?>" 
-				   class="nav-tab <?php echo 'sync-queue' === $current_tab ? 'nav-tab-active' : ''; ?>">
-					<?php esc_html_e( 'Sync Queue', 'whop-payment-gateway' ); ?>
-				</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=whop-gateway&tab=webhooks' ) ); ?>" 
-				   class="nav-tab <?php echo 'webhooks' === $current_tab ? 'nav-tab-active' : ''; ?>">
+					class="nav-tab <?php echo 'webhooks' === $current_tab ? 'nav-tab-active' : ''; ?>">
 					<?php esc_html_e( 'Webhooks', 'whop-payment-gateway' ); ?>
 				</a>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=whop-gateway&tab=products' ) ); ?>" 
-				   class="nav-tab <?php echo 'products' === $current_tab ? 'nav-tab-active' : ''; ?>">
-					<?php esc_html_e( 'Product Mapping', 'whop-payment-gateway' ); ?>
-				</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=whop' ) ); ?>" 
-				   class="nav-tab">
+					class="nav-tab">
 					<?php esc_html_e( 'Settings', 'whop-payment-gateway' ); ?>
 				</a>
 			</nav>
@@ -140,16 +123,8 @@ class Whop_Admin {
 			<div class="whop-admin-content">
 				<?php
 				switch ( $current_tab ) {
-					case 'sync-queue':
-						$this->render_sync_queue_tab();
-						break;
-
 					case 'webhooks':
 						$this->render_webhooks_tab();
-						break;
-
-					case 'products':
-						$this->render_products_tab();
 						break;
 
 					case 'dashboard':
@@ -167,9 +142,7 @@ class Whop_Admin {
 	 * Render dashboard tab.
 	 */
 	private function render_dashboard_tab() {
-		$sync_queue = new Whop_Sync_Queue();
-		$stats      = $sync_queue->get_queue_stats();
-		$gateway    = WC()->payment_gateways()->payment_gateways()['whop'] ?? null;
+		$gateway = WC()->payment_gateways()->payment_gateways()['whop'] ?? null;
 		?>
 		<div class="whop-dashboard">
 			<div class="whop-dashboard-grid">
@@ -179,29 +152,6 @@ class Whop_Admin {
 					<?php $this->render_connection_status(); ?>
 				</div>
 
-				<!-- Sync Statistics -->
-				<div class="whop-card">
-					<h3><?php esc_html_e( 'Sync Queue', 'whop-payment-gateway' ); ?></h3>
-					<div class="whop-stats">
-						<div class="whop-stat">
-							<span class="whop-stat-value"><?php echo esc_html( $stats['pending'] ); ?></span>
-							<span class="whop-stat-label"><?php esc_html_e( 'Pending', 'whop-payment-gateway' ); ?></span>
-						</div>
-						<div class="whop-stat">
-							<span class="whop-stat-value"><?php echo esc_html( $stats['processing'] ); ?></span>
-							<span class="whop-stat-label"><?php esc_html_e( 'Processing', 'whop-payment-gateway' ); ?></span>
-						</div>
-						<div class="whop-stat whop-stat-success">
-							<span class="whop-stat-value"><?php echo esc_html( $stats['completed'] ); ?></span>
-							<span class="whop-stat-label"><?php esc_html_e( 'Completed', 'whop-payment-gateway' ); ?></span>
-						</div>
-						<div class="whop-stat whop-stat-error">
-							<span class="whop-stat-value"><?php echo esc_html( $stats['failed'] ); ?></span>
-							<span class="whop-stat-label"><?php esc_html_e( 'Failed', 'whop-payment-gateway' ); ?></span>
-						</div>
-					</div>
-				</div>
-
 				<!-- Quick Actions -->
 				<div class="whop-card">
 					<h3><?php esc_html_e( 'Quick Actions', 'whop-payment-gateway' ); ?></h3>
@@ -209,14 +159,26 @@ class Whop_Admin {
 						<button type="button" id="whop-test-connection" class="button button-secondary">
 							<?php esc_html_e( 'Test Connection', 'whop-payment-gateway' ); ?>
 						</button>
-						<button type="button" id="whop-sync-products" class="button button-secondary">
-							<?php esc_html_e( 'Sync Products', 'whop-payment-gateway' ); ?>
-						</button>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ); ?>" class="button button-secondary">
 							<?php esc_html_e( 'View Logs', 'whop-payment-gateway' ); ?>
 						</a>
 					</div>
 					<div id="whop-action-result" class="whop-action-result"></div>
+				</div>
+
+				<!-- Configuration Info -->
+				<div class="whop-card">
+					<h3><?php esc_html_e( 'Configuration', 'whop-payment-gateway' ); ?></h3>
+					<?php
+					$product_id = $gateway ? $gateway->get_option( 'product_id' ) : '';
+					if ( ! empty( $product_id ) ) {
+						echo '<p><strong>' . esc_html__( 'Whop Product ID:', 'whop-payment-gateway' ) . '</strong> <code>' . esc_html( $product_id ) . '</code></p>';
+						echo '<p class="description">' . esc_html__( 'All WooCommerce orders will create plans under this Whop product.', 'whop-payment-gateway' ) . '</p>';
+					} else {
+						echo '<p class="whop-status whop-status-warning">' . esc_html__( 'Whop Product ID is not configured.', 'whop-payment-gateway' ) . '</p>';
+						echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=whop' ) ) . '" class="button">' . esc_html__( 'Configure Settings', 'whop-payment-gateway' ) . '</a></p>';
+					}
+					?>
 				</div>
 
 				<!-- Recent Activity -->
@@ -255,7 +217,7 @@ class Whop_Admin {
 			if ( ! is_wp_error( $company ) && isset( $company['id'] ) ) {
 				echo '<p class="whop-status whop-status-success">';
 				/* translators: %s: Company name */
-				echo sprintf( esc_html__( 'Connected: %s', 'whop-payment-gateway' ), '<strong>' . esc_html( $company['title'] ?? $company['id'] ) . '</strong>' );
+				printf( esc_html__( 'Connected: %s', 'whop-payment-gateway' ), '<strong>' . esc_html( $company['title'] ?? $company['id'] ) . '</strong>' );
 				echo '</p>';
 				echo '<p><strong>' . esc_html__( 'Company ID:', 'whop-payment-gateway' ) . '</strong> ' . esc_html( $company['id'] ) . '</p>';
 			} else {
@@ -301,96 +263,6 @@ class Whop_Admin {
 		}
 
 		echo '</tbody></table>';
-	}
-
-	/**
-	 * Render sync queue tab.
-	 */
-	private function render_sync_queue_tab() {
-		$sync_queue = new Whop_Sync_Queue();
-		$items      = $sync_queue->get_pending_items( 100 );
-		$stats      = $sync_queue->get_queue_stats();
-		?>
-		<div class="whop-sync-queue">
-			<div class="whop-card-header">
-				<h2><?php esc_html_e( 'Sync Queue', 'whop-payment-gateway' ); ?></h2>
-				<div class="whop-queue-stats">
-					<span class="whop-badge whop-badge-pending"><?php echo esc_html( $stats['pending'] ); ?> <?php esc_html_e( 'Pending', 'whop-payment-gateway' ); ?></span>
-					<span class="whop-badge whop-badge-failed"><?php echo esc_html( $stats['failed'] ); ?> <?php esc_html_e( 'Failed', 'whop-payment-gateway' ); ?></span>
-				</div>
-			</div>
-
-			<?php if ( empty( $items ) ) : ?>
-				<p><?php esc_html_e( 'No pending or failed sync items.', 'whop-payment-gateway' ); ?></p>
-			<?php else : ?>
-				<table class="wp-list-table widefat fixed striped">
-					<thead>
-						<tr>
-							<th><?php esc_html_e( 'ID', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Entity', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Action', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Status', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Attempts', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Error', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Next Retry', 'whop-payment-gateway' ); ?></th>
-							<th><?php esc_html_e( 'Actions', 'whop-payment-gateway' ); ?></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach ( $items as $item ) : ?>
-							<tr>
-								<td><?php echo esc_html( $item->id ); ?></td>
-								<td>
-									<?php
-									$entity_link = '';
-									if ( 'order' === $item->entity_type ) {
-										$entity_link = admin_url( 'post.php?post=' . $item->entity_id . '&action=edit' );
-									} elseif ( 'subscription' === $item->entity_type ) {
-										$entity_link = admin_url( 'post.php?post=' . $item->entity_id . '&action=edit' );
-									}
-
-									if ( $entity_link ) {
-										echo '<a href="' . esc_url( $entity_link ) . '">';
-									}
-									echo esc_html( ucfirst( $item->entity_type ) ) . ' #' . esc_html( $item->entity_id );
-									if ( $entity_link ) {
-										echo '</a>';
-									}
-									?>
-								</td>
-								<td><?php echo esc_html( $item->action ); ?></td>
-								<td>
-									<?php
-									$status_class = 'pending' === $item->status ? 'warning' : 'error';
-									echo '<span class="whop-status-badge whop-status-' . esc_attr( $status_class ) . '">' . esc_html( $item->status ) . '</span>';
-									?>
-								</td>
-								<td><?php echo esc_html( $item->attempts ); ?>/<?php echo esc_html( Whop_Sync_Queue::MAX_ATTEMPTS ); ?></td>
-								<td><?php echo esc_html( $item->error_message ?: '-' ); ?></td>
-								<td>
-									<?php
-									if ( $item->next_retry_at ) {
-										echo esc_html( human_time_diff( strtotime( $item->next_retry_at ), current_time( 'timestamp' ) ) );
-									} else {
-										echo '-';
-									}
-									?>
-								</td>
-								<td>
-									<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'whop_retry_sync', $item->id ), 'whop_retry_sync' ) ); ?>" class="button button-small">
-										<?php esc_html_e( 'Retry', 'whop-payment-gateway' ); ?>
-									</a>
-									<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'whop_delete_sync', $item->id ), 'whop_delete_sync' ) ); ?>" class="button button-small whop-delete-btn">
-										<?php esc_html_e( 'Delete', 'whop-payment-gateway' ); ?>
-									</a>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
-			<?php endif; ?>
-		</div>
-		<?php
 	}
 
 	/**
@@ -471,238 +343,6 @@ class Whop_Admin {
 	}
 
 	/**
-	 * Render products tab.
-	 */
-	private function render_products_tab() {
-		// Get Whop products.
-		$api_client   = new Whop_API_Client();
-		$whop_products = array();
-		$whop_plans    = array();
-
-		try {
-			$products_result = $api_client->get_products();
-			if ( ! is_wp_error( $products_result ) && isset( $products_result['data'] ) ) {
-				$whop_products = $products_result['data'];
-			}
-
-			$plans_result = $api_client->get_plans();
-			if ( ! is_wp_error( $plans_result ) && isset( $plans_result['data'] ) ) {
-				$whop_plans = $plans_result['data'];
-			}
-		} catch ( Exception $e ) {
-			// Silent fail.
-		}
-
-		// Get WooCommerce products with Whop mapping.
-		$wc_products = wc_get_products(
-			array(
-				'limit'      => -1,
-				'status'     => 'publish',
-				'meta_query' => array(
-					'relation' => 'OR',
-					array(
-						'key'     => '_whop_product_id',
-						'compare' => 'EXISTS',
-					),
-					array(
-						'key'     => '_whop_plan_id',
-						'compare' => 'EXISTS',
-					),
-				),
-			)
-		);
-		?>
-		<div class="whop-products">
-			<div class="whop-card">
-				<h3><?php esc_html_e( 'Product Mapping', 'whop-payment-gateway' ); ?></h3>
-				<p><?php esc_html_e( 'Map WooCommerce products to Whop products and plans.', 'whop-payment-gateway' ); ?></p>
-				<p class="description"><?php esc_html_e( 'You can configure product mapping in the product edit page under the "Whop" tab.', 'whop-payment-gateway' ); ?></p>
-			</div>
-
-			<div class="whop-card">
-				<h3><?php esc_html_e( 'Mapped Products', 'whop-payment-gateway' ); ?></h3>
-				<?php if ( empty( $wc_products ) ) : ?>
-					<p><?php esc_html_e( 'No products mapped yet.', 'whop-payment-gateway' ); ?></p>
-				<?php else : ?>
-					<table class="wp-list-table widefat fixed striped">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'WC Product', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'Whop Product ID', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'Whop Plan ID', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'Actions', 'whop-payment-gateway' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $wc_products as $product ) : ?>
-								<tr>
-									<td>
-										<a href="<?php echo esc_url( get_edit_post_link( $product->get_id() ) ); ?>">
-											<?php echo esc_html( $product->get_name() ); ?>
-										</a>
-									</td>
-									<td><code><?php echo esc_html( $product->get_meta( '_whop_product_id' ) ?: '-' ); ?></code></td>
-									<td><code><?php echo esc_html( $product->get_meta( '_whop_plan_id' ) ?: '-' ); ?></code></td>
-									<td>
-										<a href="<?php echo esc_url( get_edit_post_link( $product->get_id() ) ); ?>" class="button button-small">
-											<?php esc_html_e( 'Edit', 'whop-payment-gateway' ); ?>
-										</a>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				<?php endif; ?>
-			</div>
-
-			<?php if ( ! empty( $whop_products ) ) : ?>
-				<div class="whop-card">
-					<h3><?php esc_html_e( 'Available Whop Products', 'whop-payment-gateway' ); ?></h3>
-					<table class="wp-list-table widefat fixed striped">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'Name', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'ID', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'Status', 'whop-payment-gateway' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $whop_products as $product ) : ?>
-								<tr>
-									<td><?php echo esc_html( $product['name'] ?? $product['id'] ); ?></td>
-									<td><code><?php echo esc_html( $product['id'] ); ?></code></td>
-									<td><?php echo esc_html( $product['visibility'] ?? '-' ); ?></td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( ! empty( $whop_plans ) ) : ?>
-				<div class="whop-card">
-					<h3><?php esc_html_e( 'Available Whop Plans', 'whop-payment-gateway' ); ?></h3>
-					<table class="wp-list-table widefat fixed striped">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'Name', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'ID', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'Price', 'whop-payment-gateway' ); ?></th>
-								<th><?php esc_html_e( 'Billing Period', 'whop-payment-gateway' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $whop_plans as $plan ) : ?>
-								<tr>
-									<td><?php echo esc_html( $plan['internal_notes'] ?? $plan['id'] ); ?></td>
-									<td><code><?php echo esc_html( $plan['id'] ); ?></code></td>
-									<td>
-										<?php
-										$amount   = $plan['base_currency_price'] ?? $plan['initial_price'] ?? 0;
-										$currency = $plan['currency'] ?? 'USD';
-										echo esc_html( wc_price( $amount / 100, array( 'currency' => strtoupper( $currency ) ) ) );
-										?>
-									</td>
-									<td>
-										<?php
-										$period = $plan['renewal_period'] ?? '-';
-										echo esc_html( $period );
-										?>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				</div>
-			<?php endif; ?>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Add product data tab.
-	 *
-	 * @param array $tabs Product data tabs.
-	 * @return array
-	 */
-	public function add_product_data_tab( $tabs ) {
-		$tabs['whop'] = array(
-			'label'    => __( 'Whop', 'whop-payment-gateway' ),
-			'target'   => 'whop_product_data',
-			'class'    => array(),
-			'priority' => 80,
-		);
-
-		return $tabs;
-	}
-
-	/**
-	 * Add product data panel.
-	 */
-	public function add_product_data_panel() {
-		global $post;
-
-		echo '<div id="whop_product_data" class="panel woocommerce_options_panel">';
-
-		woocommerce_wp_text_input(
-			array(
-				'id'          => '_whop_product_id',
-				'label'       => __( 'Whop Product ID', 'whop-payment-gateway' ),
-				'description' => __( 'Enter the Whop product ID to link with this WooCommerce product.', 'whop-payment-gateway' ),
-				'desc_tip'    => true,
-			)
-		);
-
-		woocommerce_wp_text_input(
-			array(
-				'id'          => '_whop_plan_id',
-				'label'       => __( 'Whop Plan ID', 'whop-payment-gateway' ),
-				'description' => __( 'Enter the Whop plan ID for subscription products.', 'whop-payment-gateway' ),
-				'desc_tip'    => true,
-			)
-		);
-
-		woocommerce_wp_checkbox(
-			array(
-				'id'          => '_whop_auto_sync',
-				'label'       => __( 'Auto Sync', 'whop-payment-gateway' ),
-				'description' => __( 'Automatically sync orders for this product to Whop.', 'whop-payment-gateway' ),
-				'default'     => 'yes',
-			)
-		);
-
-		echo '</div>';
-	}
-
-	/**
-	 * Save product meta.
-	 *
-	 * @param int $post_id Product ID.
-	 */
-	public function save_product_meta( $post_id ) {
-		$product = wc_get_product( $post_id );
-
-		if ( ! $product ) {
-			return;
-		}
-
-		// phpcs:disable WordPress.Security.NonceVerification
-		if ( isset( $_POST['_whop_product_id'] ) ) {
-			$product->update_meta_data( '_whop_product_id', sanitize_text_field( wp_unslash( $_POST['_whop_product_id'] ) ) );
-		}
-
-		if ( isset( $_POST['_whop_plan_id'] ) ) {
-			$product->update_meta_data( '_whop_plan_id', sanitize_text_field( wp_unslash( $_POST['_whop_plan_id'] ) ) );
-		}
-
-		$auto_sync = isset( $_POST['_whop_auto_sync'] ) ? 'yes' : 'no';
-		$product->update_meta_data( '_whop_auto_sync', $auto_sync );
-		// phpcs:enable
-
-		$product->save();
-	}
-
-	/**
 	 * Add plugin action links.
 	 *
 	 * @param array $links Plugin action links.
@@ -752,43 +392,6 @@ class Whop_Admin {
 			}
 
 			wp_send_json_error( __( 'Invalid response from Whop API.', 'whop-payment-gateway' ) );
-		} catch ( Exception $e ) {
-			wp_send_json_error( $e->getMessage() );
-		}
-	}
-
-	/**
-	 * AJAX: Sync products.
-	 */
-	public function ajax_sync_products() {
-		check_ajax_referer( 'whop_admin_nonce', 'nonce' );
-
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( __( 'Permission denied.', 'whop-payment-gateway' ) );
-		}
-
-		try {
-			$api_client = new Whop_API_Client();
-			$products   = $api_client->get_products();
-
-			if ( is_wp_error( $products ) ) {
-				wp_send_json_error( $products->get_error_message() );
-			}
-
-			$plans = $api_client->get_plans();
-
-			wp_send_json_success(
-				array(
-					'message'  => sprintf(
-						/* translators: 1: Number of products, 2: Number of plans */
-						__( 'Synced %1$d products and %2$d plans from Whop.', 'whop-payment-gateway' ),
-						count( $products['data'] ?? array() ),
-						count( $plans['data'] ?? array() )
-					),
-					'products' => $products['data'] ?? array(),
-					'plans'    => $plans['data'] ?? array(),
-				)
-			);
 		} catch ( Exception $e ) {
 			wp_send_json_error( $e->getMessage() );
 		}
